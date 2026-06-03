@@ -8,23 +8,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.Polygon
+import com.google.maps.android.compose.Polyline
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 
 @Composable
 fun MapScreen() {
     val miContexto = LocalContext.current
 
-    // Ubicación principal y cámara
-    val ArequipaLocation = LatLng(-16.4040102, -71.559611) // Arequipa Centro, Perú
+    val ArequipaLocation = LatLng(-16.4040102, -71.559611)
     val cameraPositionState = rememberCameraPositionState {
-        position = com.google.android.gms.maps.model.CameraPosition.fromLatLngZoom(ArequipaLocation, 12f)
+        position =
+            com.google.android.gms.maps.model.CameraPosition.fromLatLngZoom(ArequipaLocation, 12f)
     }
 
     LaunchedEffect(Unit) {
@@ -34,11 +37,44 @@ fun MapScreen() {
         )
     }
 
-    // Lista de múltiples ubicaciones (Puntos de interés)
     val locations = listOf(
         LatLng(-16.433415, -71.5442652),  // JLByR
         LatLng(-16.4205151, -71.4945209), // Paucarpata
         LatLng(-16.3524187, -71.5675994)  // Zamacola
+    )
+
+    val mallAventuraPolygon = listOf(
+        LatLng(-16.416805, -71.514751),
+        LatLng(-16.417383, -71.512604),
+        LatLng(-16.419100, -71.513470),
+        LatLng(-16.418460, -71.515320)
+    )
+
+    val parqueLambramaniPolygon = listOf(
+        LatLng(-16.410183, -71.521876),
+        LatLng(-16.410976, -71.522649),
+        LatLng(-16.412151, -71.521401),
+        LatLng(-16.411130, -71.520465)
+    )
+
+    val plazaDeArmasPolygon = listOf(
+        LatLng(-16.398866, -71.536961),
+        LatLng(-16.398744, -71.536529),
+        LatLng(-16.399178, -71.536289),
+        LatLng(-16.399299, -71.536721)
+    )
+
+    val rutaCentrosComerciales = listOf(
+        LatLng(-16.411130, -71.521401),
+        LatLng(-16.41000, -71.521000),
+        LatLng(-16.417383, -71.513470)
+    )
+
+
+    val rutaCaminataCentro = listOf(
+        LatLng(-16.398866, -71.536961),
+        LatLng(-16.397000, -71.536500),
+        LatLng(-16.395500, -71.535000)
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -65,6 +101,36 @@ fun MapScreen() {
                     snippet = "Punto de interés"
                 )
             }
+
+            Polygon(
+                points = plazaDeArmasPolygon,
+                strokeColor = Color.Red,
+                fillColor = Color.Blue,
+                strokeWidth = 5f
+            )
+            Polygon(
+                points = parqueLambramaniPolygon,
+                strokeColor = Color.Red,
+                fillColor = Color.Blue,
+                strokeWidth = 5f
+            )
+            Polygon(
+                points = mallAventuraPolygon,
+                strokeColor = Color.Red,
+                fillColor = Color.Blue,
+                strokeWidth = 5f
+            )
+
+            Polyline(
+                points = rutaCentrosComerciales,
+                color = Color.Green,
+                width = 8f
+            )
+            Polyline(
+                points = rutaCaminataCentro,
+                color = Color.Magenta,
+                width = 6f
+            )
         }
     }
 }
