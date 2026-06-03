@@ -2,14 +2,15 @@ package com.example.lab12_maps
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
@@ -18,11 +19,16 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polygon
 import com.google.maps.android.compose.Polyline
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapType
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 
 @Composable
 fun MapScreen() {
     val miContexto = LocalContext.current
+
+    var tipoMapaActual by remember { mutableStateOf(MapType.NORMAL) }
+    var menuExpandido by remember { mutableStateOf(false) }
 
     val ArequipaLocation = LatLng(-16.4040102, -71.559611)
     val cameraPositionState = rememberCameraPositionState {
@@ -78,9 +84,15 @@ fun MapScreen() {
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
+
+        val propiedadesDelMapa = remember(tipoMapaActual) {
+            MapProperties(mapType = tipoMapaActual)
+        }
+
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState
+            cameraPositionState = cameraPositionState,
+            properties = propiedadesDelMapa
         ) {
             val customIcon = remember {
                 val originalBitmap = BitmapFactory.decodeResource(miContexto.resources, R.drawable.monta_a)
@@ -131,6 +143,41 @@ fun MapScreen() {
                 color = Color.Magenta,
                 width = 6f
             )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(16.dp)
+        ) {
+            Button(
+                onClick = { menuExpandido = true },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0052CC)) // ¡Azul personalizado!
+            ) {
+                Text(text = "Tipo de Mapa", color = Color.White)
+            }
+
+            DropdownMenu(
+                expanded = menuExpandido,
+                onDismissRequest = { menuExpandido = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Normal") },
+                    onClick = { tipoMapaActual = MapType.NORMAL; menuExpandido = false }
+                )
+                DropdownMenuItem(
+                    text = { Text("Satélite") },
+                    onClick = { tipoMapaActual = MapType.SATELLITE; menuExpandido = false }
+                )
+                DropdownMenuItem(
+                    text = { Text("Híbrido") },
+                    onClick = { tipoMapaActual = MapType.HYBRID; menuExpandido = false }
+                )
+                DropdownMenuItem(
+                    text = { Text("Terreno") },
+                    onClick = { tipoMapaActual = MapType.TERRAIN; menuExpandido = false }
+                )
+            }
         }
     }
 }
