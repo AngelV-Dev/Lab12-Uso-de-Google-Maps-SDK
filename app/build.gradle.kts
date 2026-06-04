@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.play.services.location)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -66,6 +67,12 @@ dependencies {
 
     // Widgets de Google Maps Compose
     implementation("com.google.maps.android:maps-compose-widgets:$mapsComposeVersion")
+
+    // Para obtener la ubicación (Google Play Services)
+    implementation("com.google.android.gms:play-services-location:21.2.0")
+
+    // Para gestionar permisos de forma moderna en Compose
+    implementation("com.google.accompanist:accompanist-permissions:0.34.0")
 }
 
 secrets {

@@ -1,5 +1,6 @@
 package com.example.lab12_maps
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
@@ -11,6 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.android.gms.location.LocationServices
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
@@ -23,9 +28,17 @@ import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 
+@OptIn(ExperimentalPermissionsApi::class)
+@SuppressLint("MissingPermission")
 @Composable
 fun MapScreen() {
     val miContexto = LocalContext.current
+
+    val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(miContexto) }
+
+    val locationPermissionState = rememberPermissionState(
+        android.Manifest.permission.ACCESS_FINE_LOCATION
+    )
 
     var tipoMapaActual by remember { mutableStateOf(MapType.NORMAL) }
     var menuExpandido by remember { mutableStateOf(false) }
@@ -76,7 +89,6 @@ fun MapScreen() {
         LatLng(-16.417383, -71.513470)
     )
 
-
     val rutaCaminataCentro = listOf(
         LatLng(-16.398866, -71.536961),
         LatLng(-16.397000, -71.536500),
@@ -85,8 +97,11 @@ fun MapScreen() {
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        val propiedadesDelMapa = remember(tipoMapaActual) {
-            MapProperties(mapType = tipoMapaActual)
+        val propiedadesDelMapa = remember(tipoMapaActual, locationPermissionState.status.isGranted) {
+            MapProperties(
+                mapType = tipoMapaActual,
+                isMyLocationEnabled = locationPermissionState.status.isGranted
+            )
         }
 
         GoogleMap(
@@ -152,7 +167,7 @@ fun MapScreen() {
         ) {
             Button(
                 onClick = { menuExpandido = true },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0052CC)) // ¡Azul personalizado!
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0052CC))
             ) {
                 Text(text = "Tipo de Mapa", color = Color.White)
             }
@@ -176,6 +191,34 @@ fun MapScreen() {
                 DropdownMenuItem(
                     text = { Text("Terreno") },
                     onClick = { tipoMapaActual = MapType.TERRAIN; menuExpandido = false }
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+        ) {
+            FloatingActionButton(
+                containerColor = Color(0xFF00A86B),
+                contentColor = Color.White,
+                onClick = {
+                    if (locationPermissionState.status.isGranted) {
+                        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                            if (location != null) {
+                                val miUbicacion = LatLng(location.latitude, location.longitude)
+                                cameraPositionState.move(CameraUpdateFactory.newLatLngZoom(miUbicacion, 15f))
+                            }
+                        }
+                    } else {
+                        locationPermissionState.launchPermissionRequest()
+                    }
+                }
+            ) {
+                Text(
+                    text = if (locationPermissionState.status.isGranted) "Mi Ubicación" else "Conceder Permiso",
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
         }
