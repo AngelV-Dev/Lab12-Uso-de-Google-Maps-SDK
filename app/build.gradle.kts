@@ -73,6 +73,11 @@ dependencies {
 
     // Para gestionar permisos de forma moderna en Compose
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
+
+    // Libreria de utilidades
+    implementation("com.google.maps.android:android-maps-utils:3.8.2")
+
+    implementation("androidx.compose.material:material-icons-extended")
 }
 
 secrets {
